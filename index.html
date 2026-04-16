@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梦境解析 · DreamScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0a0a1a;
+            --bg-mid: #12123a;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #6366f1;
+            --accent-pink: #ec4899;
+            --accent-cyan: #22d3ee;
+            --accent-gold: #f59e0b;
+            --text-primary: #e8e0f0;
+            --text-secondary: #a89bc2;
+            --card-bg: rgba(20, 20, 60, 0.7);
+            --card-border: rgba(139, 92, 246, 0.3);
+            --glow-purple: rgba(139, 92, 246, 0.4);
+            --glow-blue: rgba(99, 102, 241, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 星空背景 */
+        #starfield {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 流光效果 */
+        .aurora {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.3;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+            animation: auroraMove 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-30px) scale(1.05); }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        .logo {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            letter-spacing: 0.1em;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-top: 8px;
+            letter-spacing: 0.3em;
+        }
+
+        /* 月亮装饰 */
+        .moon {
+            width: 60px; height: 60px;
+            margin: 15px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef3c7, #f59e0b, #d97706);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.5), 0 0 60px rgba(245, 158, 11, 0.2);
+            animation: moonFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes moonFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 输入区域 */
+        .input-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.3rem;
+            color: var(--accent-purple);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .icon {
+            font-size: 1.5rem;
+        }
+
+        /* 标签切换 */
+        .tab-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: rgba(10, 10, 30, 0.5);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+            box-shadow: 0 4px 15px var(--glow-purple);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--text-primary);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* 文字输入 */
+        .dream-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 16px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            background: rgba(10, 10, 30, 0.6);
+            color: var(--text-primary);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .dream-textarea:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px var(--glow-purple);
+        }
+
+        .dream-textarea::placeholder {
+            color: rgba(168, 155, 194, 0.5);
+        }
+
+        .char-count {
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* 涂鸦画板 */
+        .canvas-container {
+            position: relative;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(10, 10, 40, 0.8);
+        }
+
+        #drawCanvas {
+            display: block;
+            width: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(10, 10, 30, 0.8);
+            border-top: 1px solid rgba(139, 92, 246, 0.15);
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-btn.active, .color-btn:hover {
+            border-color: white;
+            transform: scale(1.15);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .brush-size input[type="range"] {
+            width: 80px;
+            accent-color: var(--accent-purple);
+        }
+
+        .canvas-btn {
+            padding: 6px 14px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .canvas-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--text-primary);
+        }
+
+        /* 图片上传 */
+        .upload-area {
+            border: 2px dashed rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 16px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-area .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* 分析按钮 */
+        .analyze-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 24px 0;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue), var(--accent-pink));
+            background-size: 200% 200%;
+            color: white;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: gradientShift 4s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--glow-purple), 0 8px 30px var(--glow-blue);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 加载动画 */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 10, 26, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-purple);
+            border-right-color: var(--accent-cyan);
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            margin-top: 20px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 结果区域 */
+        .result-section {
+            display: none;
+            margin-bottom: 40px;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-card h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-card h3 .icon { font-size: 1.4rem; }
+
+        /* 梦境主题卡 */
+        .theme-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            margin: 4px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .theme-tag.purple {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #c4b5fd;
+        }
+
+        .theme-tag.blue {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+        }
+
+        .theme-tag.pink {
+            background: rgba(236, 72, 153, 0.2);
+            border: 1px solid rgba(236, 72, 153, 0.4);
+            color: #f9a8d4;
+        }
+
+        .theme-tag.cyan {
+            background: rgba(34, 211, 238, 0.2);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            color: #67e8f9;
+        }
+
+        .theme-tag.gold {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fcd34d;
+        }
+
+        /* 心理学原型卡片 */
+        .archetype-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .archetype-item {
+            background: rgba(10, 10, 30, 0.6);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .archetype-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 8px 25px var(--glow-purple);
+        }
+
+        .archetype-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .archetype-name {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+        }
+
+        .archetype-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 周公解梦 */
+        .zhougong-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: rgba(10, 10, 30, 0.5);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .zhougong-symbol {
+            font-weight: 700;
+            color: var(--accent-gold);
+            font-size: 1rem;
+        }
+
+        .zhougong-meaning {
+            color: var(--text-primary);
+            margin-top: 6px;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .zhougong-advice {
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* 综合解读 */
+        .interpretation-text {
+            line-height: 2;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .interpretation-text .highlight {
+            color: var(--accent-purple);
+            font-weight: 500;
+        }
+
+        /* 情绪图谱 */
+        .emotion-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 12px;
+        }
+
+        .emotion-label {
+            width: 80px;
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .emotion-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(10, 10, 30, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .emotion-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1.5s ease-out;
+        }
+
+        .emotion-value {
+            width: 36px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* 保存/分享 */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--accent-purple);
+        }
+
+        /* 历史记录 */
+        .history-section {
+            margin-top: 40px;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-purple);
+            transform: translateX(4px);
+        }
+
+        .history-date {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .history-preview {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            max-width: 70%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        footer .disclaimer {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .logo { font-size: 2rem; }
+            .input-section, .result-card { padding: 20px; }
+            .archetype-grid { grid-template-columns: 1fr 1fr; }
+            .action-bar { flex-direction: column; }
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-purple); border-radius: 3px; }
+
+        /* 提示弹窗 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            z-index: 200;
+            transition: transform 0.4s ease;
+            box-shadow: 0 8px 30px var(--glow-purple);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <div class="aurora"></div>
+
+    <div class="container">
+        <header>
+            <div class="moon"></div>
+            <h1 class="logo">梦境解析</h1>
+            <p class="subtitle">D R E A M S C O P E</p>
+            <p style="color: var(--text-secondary); margin-top: 12px; font-size: 0.9rem;">
+                探索潜意识 · 解读心灵密码
+            </p>
+        </header>
+
+        <!-- 输入区域 -->
+        <div class="input-section">
+            <div class="section-title">
+                <span class="icon">🌙</span> 描述你的梦境
+            </div>
+
+            <div class="tab-group">
+                <button class="tab-btn active" onclick="switchTab('text')">✍️ 文字描述</button>
+                <button class="tab-btn" onclick="switchTab('draw')">🎨 手绘涂鸦</button>
+                <button class="tab-btn" onclick="switchTab('upload')">📷 上传图片</button>
+            </div>
+
+            <!-- 文字描述 -->
+            <div id="tab-text" class="tab-content active">
+                <textarea class="dream-textarea" id="dreamText" placeholder="闭上眼睛，回忆你的梦境……&#10;&#10;试着描述你看到了什么、感受到了什么——&#10;人物、场景、颜色、情绪，越详细越好。&#10;&#10;例如：我梦见自己在一片深蓝色的海洋中飞翔，身边有白色的鸟群，远处有一座金色的城堡……" maxlength="1000" oninput="updateCharCount()"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/1000</div>
+            </div>
+
+            <!-- 手绘涂鸦 -->
+            <div id="tab-draw" class="tab-content">
+                <div class="canvas-container">
+                    <canvas id="drawCanvas" width="840" height="400"></canvas>
+                    <div class="canvas-toolbar">
+                        <button class="color-btn active" style="background: #e8e0f0;" onclick="setBrushColor('#e8e0f0', this)"></button>
+                        <button class="color-btn" style="background: #8b5cf6;" onclick="setBrushColor('#8b5cf6', this)"></button>
+                        <button class="color-btn" style="background: #22d3ee;" onclick="setBrushColor('#22d3ee', this)"></button>
+                        <button class="color-btn" style="background: #ec4899;" onclick="setBrushColor('#ec4899', this)"></button>
+                        <button class="color-btn" style="background: #f59e0b;" onclick="setBrushColor('#f59e0b', this)"></button>
+                        <button class="color-btn" style="background: #10b981;" onclick="setBrushColor('#10b981', this)"></button>
+                        <div class="brush-size">
+                            <span>笔触</span>
+                            <input type="range" id="brushSize" min="1" max="20" value="3" oninput="currentSize = this.value">
+                        </div>
+                        <button class="canvas-btn" onclick="clearCanvas()">清空</button>
+                        <button class="canvas-btn" onclick="undoCanvas()">撤销</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 上传图片 -->
+            <div id="tab-upload" class="tab-content">
+                <div class="upload-area" onclick="document.getElementById('imageInput').click()">
+                    <div class="upload-icon">🖼️</div>
+                    <p>点击上传手绘涂鸦照片</p>
+                    <p style="font-size: 0.8rem; margin-top: 6px; opacity: 0.6;">支持 JPG / PNG / WEBP</p>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+                <img id="imagePreview" alt="预览">
+            </div>
+        </div>
+
+        <!-- 分析按钮 -->
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeDream()">
+            ✨ 开始解析梦境 ✨
+        </button>
+
+        <!-- 结果区域 -->
+        <div class="result-section" id="resultSection">
+            <!-- 梦境主题 -->
+            <div class="result-card">
+                <h3><span class="icon">🔮</span> 梦境主题</h3>
+                <div id="themeTags"></div>
+            </div>
+
+            <!-- 心理学原型分析 -->
+            <div class="result-card">
+                <h3><span class="icon">🧠</span> 心理学原型分析</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">
+                    基于荣格分析心理学，探索你梦境中的集体潜意识原型
+                </p>
+                <div class="archetype-grid" id="archetypeGrid"></div>
+            </div>
+
+            <!-- 情绪图谱 -->
+            <div class="result-card">
+                <h3><span class="icon">🌊</span> 情绪能量图谱</h3>
+                <div id="emotionChart"></div>
+            </div>
+
+            <!-- 周公解梦 -->
+            <div class="result-card">
+                <h3><span class="icon">📖</span> 周公解梦</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">
+                    传统解梦智慧，古人对同类梦境的解读与启示
+                </p>
+                <div id="zhougongResults"></div>
+            </div>
+
+            <!-- 综合解读 -->
+            <div class="result-card">
+                <h3><span class="icon">💫</span> 综合解读</h3>
+                <div class="interpretation-text" id="interpretation"></div>
+            </div>
+
+            <!-- 操作 -->
+            <div class="action-bar">
+                <button class="action-btn" onclick="saveResult()">💾 保存梦境</button>
+                <button class="action-btn" onclick="shareResult()">🔗 分享</button>
+                <button class="action-btn" onclick="resetAll()">🔄 再解一梦</button>
+            </div>
+        </div>
+
+        <!-- 历史记录 -->
+        <div class="history-section" id="historySection" style="display:none;">
+            <div class="result-card">
+                <h3><span class="icon">📜</span> 梦境记录</h3>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>DreamScope · 梦境解析</p>
+            <p class="disclaimer">本应用仅供娱乐参考，不构成专业心理分析建议</p>
+        </footer>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p class="loading-text" id="loadingText">正在潜入梦境深处……</p>
+    </div>
+
+    <!-- 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+    // ==================== 星空背景 ====================
+    const starCanvas = document.getElementById('starfield');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function initStars() {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        stars = [];
+        const count = Math.min(200, Math.floor(starCanvas.width * starCanvas.height / 5000));
+        for (let i = 0; i < count; i++) {
+            stars.push({
+                x: Math.random() * starCanvas.width,
+                y: Math.random() * starCanvas.height,
+                r: Math.random() * 1.5 + 0.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    function drawStars() {
+        starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+        const t = Date.now() * 0.001;
+        stars.forEach(s => {
+            const alpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed * 10 + s.phase));
+            starCtx.beginPath();
+            starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            starCtx.fillStyle = `rgba(200, 190, 255, ${alpha})`;
+            starCtx.fill();
+        });
+        requestAnimationFrame(drawStars);
+    }
+
+    initStars();
+    drawStars();
+    window.addEventListener('resize', initStars);
+
+    // ==================== 涂鸦画板 ====================
+    const drawCanvas = document.getElementById('drawCanvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    let isDrawing = false;
+    let brushColor = '#e8e0f0';
+    let currentSize = 3;
+    let drawHistory = [];
+
+    // 调整画布大小
+    function resizeDrawCanvas() {
+        const container = drawCanvas.parentElement;
+        const w = container.clientWidth;
+        const ratio = window.devicePixelRatio || 1;
+        drawCanvas.width = w * ratio;
+        drawCanvas.height = 400 * ratio;
+        drawCanvas.style.height = '400px';
+        drawCtx.scale(ratio, ratio);
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        // 重绘历史
+        if (drawHistory.length > 0) {
+            const img = new Image();
+            img.onload = () => {
+                drawCtx.drawImage(img, 0, 0, w, 400);
+            };
+            img.src = drawHistory[drawHistory.length - 1];
+        }
+    }
+
+    function getPos(e) {
+        const rect = drawCanvas.getBoundingClientRect();
+        const touch = e.touches ? e.touches[0] : e;
+        return {
+            x: touch.clientX - rect.left,
+            y: touch.clientY - rect.top
+        };
+    }
+
+    function startDraw(e) {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        drawCtx.beginPath();
+        drawCtx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        drawCtx.strokeStyle = brushColor;
+        drawCtx.lineWidth = currentSize;
+        drawCtx.lineTo(pos.x, pos.y);
+        drawCtx.stroke();
+    }
+
+    function endDraw(e) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        // 保存历史
+        drawHistory.push(drawCanvas.toDataURL());
+    }
+
+    drawCanvas.addEventListener('mousedown', startDraw);
+    drawCanvas.addEventListener('mousemove', draw);
+    drawCanvas.addEventListener('mouseup', endDraw);
+    drawCanvas.addEventListener('mouseleave', endDraw);
+    drawCanvas.addEventListener('touchstart', startDraw);
+    drawCanvas.addEventListener('touchmove', draw);
+    drawCanvas.addEventListener('touchend', endDraw);
+
+    function setBrushColor(color, btn) {
+        brushColor = color;
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function clearCanvas() {
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        drawHistory = [];
+    }
+
+    function undoCanvas() {
+        if (drawHistory.length <= 1) {
+            clearCanvas();
+            return;
+        }
+        drawHistory.pop();
+        const img = new Image();
+        img.onload = () => {
+            drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            const w = drawCanvas.parentElement.clientWidth;
+            drawCtx.drawImage(img, 0, 0, w, 400);
+        };
+        img.src = drawHistory[drawHistory.length - 1];
+    }
+
+    resizeDrawCanvas();
+    window.addEventListener('resize', resizeDrawCanvas);
+
+    // ==================== 图片上传 ====================
+    let uploadedImage = null;
+
+    function handleImageUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            uploadedImage = ev.target.result;
+            const preview = document.getElementById('imagePreview');
+            preview.src = uploadedImage;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // ==================== 标签切换 ====================
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    function updateCharCount() {
+        document.getElementById('charCount').textContent = document.getElementById('dreamText').value.length;
+    }
+
+    // ==================== 梦境分析引擎 ====================
+    // 关键词数据库
+    const dreamKeywords = {
+        // 自然元素
+        '水': { themes: ['情感', '潜意识'], archetype: '水之母', emotion: '流动', zhougong: '水主财运，清澈之水吉，浑浊之水凶' },
+        '海': { themes: ['广阔', '深层情感'], archetype: '深渊探索者', emotion: '敬畏', zhougong: '梦见大海，主事业波澜壮阔，有远行之意' },
+        '河': { themes: ['生命流动', '时光'], archetype: '旅者', emotion: '平静', zhougong: '河流主人生运势，顺流吉，逆流凶' },
+        '雨': { themes: ['净化', '忧伤'], archetype: '净化者', emotion: '忧郁', zhougong: '梦见下雨，主情感释放，细雨吉，暴雨凶' },
+        '火': { themes: ['激情', '转化'], archetype: '炼金术士', emotion: '激动', zhougong: '火主兴旺，但有灾祸之象，需防口舌' },
+        '山': { themes: ['挑战', '成就'], archetype: '攀登者', emotion: '坚毅', zhougong: '山主稳固，登山主升迁，下山主退步' },
+        '树': { themes: ['成长', '根基'], archetype: '世界树', emotion: '安定', zhougong: '树木主健康与家业，茂盛吉，枯萎凶' },
+        '花': { themes: ['美好', '短暂'], archetype: '花仙', emotion: '愉悦', zhougong: '花开主喜讯，花落主离别，采花主姻缘' },
+        '风': { themes: ['变化', '自由'], archetype: '风之使者', emotion: '自由', zhougong: '风主变故，微风吉，狂风凶' },
+        '雪': { themes: ['纯净', '寒冷'], archetype: '冰雪女王', emotion: '孤寂', zhougong: '雪主清洁，瑞雪吉，暴雪凶' },
+        '月': { themes: ['阴柔', '直觉'], archetype: '月神', emotion: '沉思', zhougong: '月亮主阴柔之事，满月主团圆' },
+        '星': { themes: ['希望', '指引'], archetype: '引路者', emotion: '憧憬', zhougong: '星光主希望，繁星吉，流星需谨慎' },
+        '云': { themes: ['变幻', '超脱'], archetype: '云游者', emotion: '飘渺', zhougong: '云主近忧，白云吉，乌云凶' },
+        '雷': { themes: ['警醒', '震撼'], archetype: '雷神', emotion: '震惊', zhougong: '雷主惊变，有警示之意' },
+        '地震': { themes: ['动荡', '变革'], archetype: '破壁者', emotion: '恐惧', zhougong: '地震主大变，生活将有重大转变' },
+
+        // 动物
+        '蛇': { themes: ['智慧', '诱惑'], archetype: '蛇灵', emotion: '恐惧', zhougong: '蛇主财运与桃花，被蛇咬主得财' },
+        '猫': { themes: ['神秘', '独立'], archetype: '猫灵', emotion: '好奇', zhougong: '猫主灵异，家猫吉，野猫需防小人' },
+        '狗': { themes: ['忠诚', '守护'], archetype: '守卫者', emotion: '温暖', zhougong: '狗主忠友，犬吠主失财，犬咬主得利' },
+        '鸟': { themes: ['自由', '信息'], archetype: '信使', emotion: '自由', zhougong: '飞鸟主佳音，笼中鸟主困顿' },
+        '鱼': { themes: ['富足', '深层意识'], archetype: '深渊鱼', emotion: '丰盈', zhougong: '鱼主财富，大鱼大利，捉鱼得财' },
+        '龙': { themes: ['力量', '尊贵'], archetype: '龙神', emotion: '敬畏', zhougong: '龙主大贵，飞龙在天主大吉大利' },
+        '虎': { themes: ['勇气', '威严'], archetype: '猛兽之灵', emotion: '敬畏', zhougong: '虎主权威，骑虎主掌权，虎啸主声威' },
+        '马': { themes: ['奔放', '进取'], archetype: '奔马之灵', emotion: '振奋', zhougong: '马主事业，骑马主升迁，骏马主成功' },
+        '蝴蝶': { themes: ['蜕变', '美'], archetype: '蝶灵', emotion: '轻盈', zhougong: '蝴蝶主变化与姻缘，彩蝶吉' },
+        '狼': { themes: ['野性', '团队'], archetype: '狼灵', emotion: '警觉', zhougong: '狼主竞争，群狼需防劫财' },
+        '兔': { themes: ['敏捷', '温柔'], archetype: '月兔', emotion: '温柔', zhougong: '兔主长寿与谨慎，白兔吉' },
+        '鹰': { themes: ['远见', '权力'], archetype: '鹰眼', emotion: '高远', zhougong: '鹰主志向远大，展翅高飞吉' },
+
+        // 场景
+        '飞': { themes: ['自由', '超越'], archetype: '飞翔者', emotion: '兴奋', zhougong: '飞翔主志向远大，居高临下吉' },
+        '坠落': { themes: ['失控', '焦虑'], archetype: '堕落者', emotion: '恐惧', zhougong: '坠落主失势，需谨言慎行' },
+        '追': { themes: ['逃避', '压力'], archetype: '逃亡者', emotion: '焦虑', zhougong: '被追主有未了之事，追赶他人主进取' },
+        '迷路': { themes: ['困惑', '寻找'], archetype: '迷途者', emotion: '迷茫', zhougong: '迷路主方向不明，需静心思考' },
+        '考试': { themes: ['压力', '自我评价'], archetype: '考验者', emotion: '焦虑', zhougong: '考试主焦虑，答出吉，交白卷凶' },
+        '学校': { themes: ['学习', '成长'], archetype: '学者', emotion: '怀旧', zhougong: '学校主再学习，有进步之象' },
+        '医院': { themes: ['健康', '疗愈'], archetype: '治疗者', emotion: '担忧', zhougong: '医院主健康之忧，出院吉' },
+        '家': { themes: ['安全', '归属'], archetype: '守护者', emotion: '温暖', zhougong: '家宅主安泰，新家主新始' },
+        '城堡': { themes: ['保护', '权力'], archetype: '王者', emotion: '威严', zhougong: '城堡主贵人相助，入城吉，城破凶' },
+        '森林': { themes: ['未知', '探索'], archetype: '探索者', emotion: '神秘', zhougong: '森林主迷茫中有发现，迷路凶' },
+        '海洋': { themes: ['广阔', '深层情感'], archetype: '深渊探索者', emotion: '敬畏', zhougong: '大海主事业广阔，航行吉' },
+        '黑暗': { themes: ['未知', '恐惧'], archetype: '暗影', emotion: '恐惧', zhougong: '黑暗主不明之事，寻得光明吉' },
+        '光': { themes: ['希望', '觉醒'], archetype: '光之使者', emotion: '希望', zhougong: '光明主吉兆，照亮前路' },
+
+        // 人物
+        '母亲': { themes: ['滋养', '根源'], archetype: '大地母亲', emotion: '温暖', zhougong: '母亲主家宅平安，思念之象' },
+        '父亲': { themes: ['权威', '保护'], archetype: '国王', emotion: '尊敬', zhougong: '父亲主事业指引，有贵人' },
+        '孩子': { themes: ['纯真', '新生'], archetype: '神圣儿童', emotion: '喜悦', zhougong: '孩子主新始，活泼孩童吉' },
+        '老人': { themes: ['智慧', '传承'], archetype: '智者', emotion: '敬仰', zhougong: '老人主智慧指引，有贵人指点' },
+        '陌生人': { themes: ['未知自我', '投射'], archetype: '阴影', emotion: '不安', zhougong: '陌生人主未知的际遇' },
+        '死者': { themes: ['结束', '转化'], archetype: '死神', emotion: '悲伤', zhougong: '梦见逝者主长寿，逝者笑语凶' },
+        '恋人': { themes: ['爱情', '结合'], archetype: '灵魂伴侣', emotion: '渴望', zhougong: '恋人主情感之事，和睦吉' },
+
+        // 行为
+        '游泳': { themes: ['沉浸', '适应'], archetype: '潜泳者', emotion: '自在', zhougong: '游泳主顺应时势，自如吉' },
+        '跑': { themes: ['逃避', '追求'], archetype: '奔跑者', emotion: '急切', zhougong: '奔跑主奔忙，向光明跑吉' },
+        '哭': { themes: ['释放', '悲伤'], archetype: '宣泄者', emotion: '悲伤', zhougong: '哭泣主情感宣泄，哭后笑大吉' },
+        '笑': { themes: ['喜悦', '释放'], archetype: '欢乐之灵', emotion: '喜悦', zhougong: '笑主喜庆，但梦中大笑需防口舌' },
+        '战斗': { themes: ['冲突', '力量'], archetype: '战士', emotion: '激烈', zhougong: '战斗主竞争，获胜吉，败北凶' },
+        '跳舞': { themes: ['表达', '和谐'], archetype: '舞者', emotion: '愉悦', zhougong: '跳舞主喜庆与社交，吉兆' },
+        '唱歌': { themes: ['表达', '情感'], archetype: '歌者', emotion: '抒发', zhougong: '唱歌主心情愉快，吉兆' },
+        '结婚': { themes: ['结合', '承诺'], archetype: '结合者', emotion: '期待', zhougong: '结婚主喜事，但自身未婚者梦之需防失' },
+        '死亡': { themes: ['结束', '重生'], archetype: '转化者', emotion: '恐惧', zhougong: '梦死主生，反而长寿之兆' },
+
+        // 物品
+        '钥匙': { themes: ['开启', '机会'], archetype: '钥匙守护者', emotion: '期待', zhougong: '钥匙主开启新机，得钥吉' },
+        '镜子': { themes: ['自我认知', '反思'], archetype: '映照者', emotion: '自省', zhougong: '镜子主自省，明镜吉，破镜凶' },
+        '门': { themes: ['选择', '过渡'], archetype: '守门人', emotion: '犹豫', zhougong: '门主机遇，开门吉，闭门凶' },
+        '桥': { themes: ['连接', '过渡'], archetype: '渡桥者', emotion: '过渡', zhougong: '桥主过渡与连接，过桥吉' },
+        '钟': { themes: ['时间', '警醒'], archetype: '时间守护者', emotion: '紧迫', zhougong: '钟主时运，晨钟吉，丧钟凶' },
+        '书': { themes: ['知识', '智慧'], archetype: '学者', emotion: '求知', zhougong: '书主学问与功名，读书吉' },
+        '钱': { themes: ['价值', '交换'], archetype: '财富守护者', emotion: '渴望', zhougong: '钱主财运，得钱吉，失钱凶' },
+        '刀': { themes: ['切割', '决断'], archetype: '刀锋', emotion: '紧张', zhougong: '刀主纷争，得刀吉，伤人凶' },
+        '衣服': { themes: ['身份', '保护'], archetype: '面具者', emotion: '安全', zhougong: '衣裳主身份，新衣吉，破衣凶' },
+
+        // 颜色
+        '红': { themes: ['激情', '生命力'], archetype: '火焰之灵', emotion: '热烈', zhougong: '红色主喜庆与血光，喜事红吉' },
+        '蓝': { themes: ['宁静', '深邃'], archetype: '海洋之灵', emotion: '沉静', zhougong: '蓝色主平静，天蓝吉，暗蓝需慎' },
+        '白': { themes: ['纯净', '虚无'], archetype: '净白之灵', emotion: '安宁', zhougong: '白色主清白与丧事，需辨情境' },
+        '黑': { themes: ['未知', '隐藏'], archetype: '暗夜之灵', emotion: '压抑', zhougong: '黑色主隐秘与忧虑' },
+        '金': { themes: ['价值', '辉煌'], archetype: '黄金之灵', emotion: '尊贵', zhougong: '金色主贵气与财富，大吉' },
+        '紫': { themes: ['神秘', '灵性'], archetype: '紫光之灵', emotion: '神秘', zhougong: '紫色主尊贵与灵性，吉兆' },
+        '绿': { themes: ['生机', '希望'], archetype: '生命之灵', emotion: '生机', zhougong: '绿色主健康与生机，大吉' },
+    };
+
+    // 荣格原型库
+    const archetypeLibrary = [
+        { name: '大地母亲', emoji: '🌍', desc: '代表滋养、包容与生命源泉，梦境中出现温暖安全的场景' },
+        { name: '智者', emoji: '🧙', desc: '代表内在智慧与指引，梦境中的老人或导师形象' },
+        { name: '神圣儿童', emoji: '👼', desc: '代表纯真、潜能与新生，梦中出现的孩童或新生事物' },
+        { name: '战士', emoji: '⚔️', desc: '代表勇气、力量与克服困难的决心' },
+        { name: '阴影', emoji: '🌑', desc: '被压抑的自我面向，梦中的陌生人或恐惧形象' },
+        { name: '灵魂伴侣', emoji: '💕', desc: '代表内在的完整与和谐，梦中渴望结合的对象' },
+        { name: '变形者', emoji: '🦊', desc: '代表变化与不确定，梦中形象不断转换的角色' },
+        { name: '国王', emoji: '👑', desc: '代表权威、秩序与掌控力' },
+        { name: '探索者', emoji: '🧭', desc: '代表对未知的渴望与自我发现之旅' },
+        { name: '炼金术士', emoji: '⚗️', desc: '代表转化与蜕变的力量，火焰与重生' },
+        { name: '净化者', emoji: '🌧️', desc: '代表清理与释放，梦境中的洗涤与净化场景' },
+        { name: '守门人', emoji: '🚪', desc: '代表过渡与选择，梦中的门、桥与路口' },
+        { name: '歌者', emoji: '🎵', desc: '代表表达与和谐，梦中声音与旋律' },
+        { name: '飞翔者', emoji: '🦅', desc: '代表超越与自由，梦中飞行与漂浮' },
+        { name: '深渊探索者', emoji: '🌊', desc: '代表深入潜意识，梦中潜入深海或洞穴' },
+        { name: '引路者', emoji: '⭐', desc: '代表方向与希望，梦中星光明灯' },
+    ];
+
+    // ==================== 分析逻辑 ====================
+    function analyzeDream() {
+        const text = document.getElementById('dreamText').value.trim();
+        const canvas = document.getElementById('drawCanvas');
+        const hasDrawing = drawHistory.length > 0;
+        const hasImage = uploadedImage !== null;
+
+        if (!text && !hasDrawing && !hasImage) {
+            showToast('请先描述你的梦境、画一幅涂鸦或上传图片 ✨');
+            return;
+        }
+
+        // 显示加载
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.classList.add('active');
+        document.getElementById('analyzeBtn').disabled = true;
+
+        const loadingTexts = [
+            '正在潜入梦境深处……',
+            '解读潜意识符号……',
+            '连接集体无意识……',
+            '原型正在浮现……',
+            '编织梦境报告……',
+            '周公翻阅古籍……',
+        ];
+
+        let loadIdx = 0;
+        const loadInterval = setInterval(() => {
+            loadIdx = (loadIdx + 1) % loadingTexts.length;
+            document.getElementById('loadingText').textContent = loadingTexts[loadIdx];
+        }, 800);
+
+        // 模拟分析时间
+        setTimeout(() => {
+            clearInterval(loadInterval);
+            overlay.classList.remove('active');
+            document.getElementById('analyzeBtn').disabled = false;
+
+            // 如果没有文字，根据涂鸦/图片生成提示
+            let dreamText = text;
+            if (!dreamText) {
+                if (hasDrawing) {
+                    dreamText = '手绘涂鸦：梦境中的景象，包含流动的线条与色彩';
+                } else if (hasImage) {
+                    dreamText = '手绘照片：梦境印象的视觉表达';
+                }
+            }
+
+            const result = performAnalysis(dreamText);
+            displayResult(result, dreamText);
+        }, 3500);
+    }
+
+    function performAnalysis(text) {
+        const found = [];
+        const seenArchetypes = new Set();
+        const seenThemes = new Set();
+        const themes = [];
+        const archetypes = [];
+        const zhougongItems = [];
+        const emotions = { '兴奋': 0, '恐惧': 0, '平静': 0, '焦虑': 0, '喜悦': 0, '悲伤': 0, '好奇': 0, '迷茫': 0 };
+
+        // 关键词匹配
+        for (const [keyword, data] of Object.entries(dreamKeywords)) {
+            if (text.includes(keyword)) {
+                found.push(keyword);
+
+                data.themes.forEach(t => {
+                    if (!seenThemes.has(t)) {
+                        seenThemes.add(t);
+                        themes.push(t);
+                    }
+                });
+
+                if (!seenArchetypes.has(data.archetype)) {
+                    seenArchetypes.add(data.archetype);
+                    archetypes.push(data.archetype);
+                }
+
+                // 情绪映射
+                const emotionMap = {
+                    '流动': ['平静', '好奇'], '敬畏': ['恐惧', '兴奋'], '忧郁': ['悲伤'],
+                    '激动': ['兴奋'], '坚毅': ['平静'], '安定': ['平静'], '愉悦': ['喜悦'],
+                    '自由': ['兴奋', '喜悦'], '孤寂': ['悲伤'], '沉思': ['平静'],
+                    '憧憬': ['喜悦', '好奇'], '飘渺': ['迷茫'], '震惊': ['恐惧'],
+                    '恐惧': ['恐惧'], '好奇': ['好奇'], '温暖': ['喜悦'],
+                    '丰盈': ['喜悦'], '轻盈': ['喜悦'], '警觉': ['焦虑'],
+                    '温柔': ['平静'], '高远': ['兴奋'], '兴奋': ['兴奋'],
+                    '焦虑': ['焦虑'], '迷茫': ['迷茫'], '怀旧': ['悲伤'],
+                    '担忧': ['焦虑'], '尊敬': ['平静'], '喜悦': ['喜悦'],
+                    '敬仰': ['平静'], '不安': ['焦虑'], '悲伤': ['悲伤'],
+                    '渴望': ['焦虑', '喜悦'], '自在': ['平静'], '急切': ['焦虑'],
+                    '热烈': ['兴奋'], '沉静': ['平静'], '安宁': ['平静'],
+                    '压抑': ['焦虑'], '尊贵': ['喜悦'], '神秘': ['好奇'],
+                    '生机': ['喜悦'], '期待': ['喜悦'], '自省': ['平静'],
+                    '犹豫': ['焦虑'], '过渡': ['迷茫'], '紧迫': ['焦虑'],
+                    '求知': ['好奇'], '安全': ['平静'], '紧张': ['焦虑'],
+                    '抒发': ['喜悦'], '希望': ['喜悦'], '恐惧': ['恐惧'],
+                    '威严': ['敬畏'[0]], '振奋': ['兴奋'],
+                };
+
+                const mappedEmotions = emotionMap[data.emotion] || ['好奇'];
+                mappedEmotions.forEach(e => {
+                    if (emotions.hasOwnProperty(e)) emotions[e] += 1;
+                });
+
+                zhougongItems.push({
+                    symbol: keyword,
+                    meaning: data.zhougong,
+                    advice: getAdvice(data.themes[0])
+                });
+            }
+        }
+
+        // 如果匹配太少，补充默认分析
+        if (themes.length === 0) {
+            themes.push('潜意识表达', '内在探索', '情感流动');
+            archetypes.push('探索者', '变形者');
+            zhougongItems.push({
+                symbol: '无明梦境',
+                meaning: '模糊的梦境往往暗示内心有尚未清晰的需求与渴望，潜意识正在通过梦境与意识对话',
+                advice: '建议关注近期的情绪变化，记录反复出现的念头'
+            });
+        }
+
+        if (themes.length < 3) {
+            const defaults = ['转化', '觉醒', '连接', '寻找', '释放'];
+            defaults.forEach(t => {
+                if (themes.length < 3 && !themes.includes(t)) themes.push(t);
+            });
+        }
+
+        // 补充原型
+        const matchedArchetypes = archetypeLibrary.filter(a => archetypes.includes(a.name));
+        if (matchedArchetypes.length < 3) {
+            archetypeLibrary.forEach(a => {
+                if (matchedArchetypes.length < 3 && !matchedArchetypes.find(m => m.name === a.name)) {
+                    matchedArchetypes.push(a);
+                }
+            });
+        }
+
+        // 归一化情绪
+        const maxEmotion = Math.max(...Object.values(emotions), 1);
+        const normalizedEmotions = {};
+        for (const [k, v] of Object.entries(emotions)) {
+            normalizedEmotions[k] = Math.max(Math.round((v / maxEmotion) * 100), Math.random() > 0.5 ? 15 : 5);
+        }
+        // 确保至少有些波动
+        if (Object.values(normalizedEmotions).every(v => v < 20)) {
+            normalizedEmotions['好奇'] = 70;
+            normalizedEmotions['平静'] = 50;
+        }
+
+        // 生成综合解读
+        const interpretation = generateInterpretation(themes, matchedArchetypes, zhougongItems, normalizedEmotions);
+
+        return { themes, archetypes: matchedArchetypes, emotions: normalizedEmotions, zhougongItems, interpretation, keywords: found };
+    }
+
+    function getAdvice(theme) {
+        const advices = {
+            '情感': '关注内心的情感需求，允许自己感受并表达',
+            '潜意识': '梦境是潜意识的信使，倾听内在的声音',
+            '广阔': '视野正在打开，拥抱新的可能性',
+            '深层情感': '深层情感正在浮现，给自己安全的空间去感受',
+            '生命流动': '顺应生命的节奏，不强求不抗拒',
+            '净化': '放下不再需要的东西，为新的腾出空间',
+            '忧伤': '忧伤是心灵的清洁剂，允许自己悲伤',
+            '激情': '激情是生命的火焰，用行动去点燃',
+            '转化': '旧的形式正在瓦解，新的正在诞生',
+            '挑战': '挑战是成长的催化剂，相信自己的力量',
+            '成就': '你正站在成就的门槛上，继续前行',
+            '成长': '每一次经历都是成长，接纳当下的自己',
+            '美好': '美好是短暂的，也是永恒的，珍惜当下',
+            '变化': '变化是唯一不变的事，拥抱未知',
+            '自由': '自由来自内在的释放，打破思维的枷锁',
+            '纯净': '回归初心，简化生活',
+            '阴柔': '接纳柔软的力量，以柔克刚',
+            '直觉': '信任你的直觉，它是内在的指南针',
+            '希望': '希望是暗夜中的星光，跟随它前行',
+            '智慧': '智慧来自经验，也来自静心聆听',
+            '超脱': '试着站在更高的角度看待当下',
+            '警醒': '这个梦是潜意识的提醒，注意被忽视的事物',
+            '神秘': '拥抱神秘，不是所有事物都需要答案',
+            '忠诚': '珍惜身边忠诚的朋友与伴侣',
+            '守护': '你正在被守护，也拥有守护他人的力量',
+            '信息': '注意近期来自各方的信息与暗示',
+            '富足': '丰盛正在向你靠近，保持开放的心态',
+            '力量': '力量已在你的内在，只需唤醒它',
+            '勇气': '勇气不是没有恐惧，而是面对恐惧依然前行',
+            '奔放': '释放被束缚的能量，活出真我',
+            '蜕变': '蜕变正在发生，旧的壳正在脱落',
+            '野性': '连接内在的原始力量',
+            '温柔': '温柔是另一种坚强',
+            '远见': '站得更高，看得更远',
+            '自由': '飞行之梦暗示对自由的渴望',
+            '超越': '你正在突破自我设限',
+            '失控': '接受不确定性，失控也是新秩序的开始',
+            '压力': '给自己喘息的空间，事情没有那么紧急',
+            '逃避': '面对而非逃避，才能找到出路',
+            '困惑': '困惑是觉醒的前兆，答案即将浮现',
+            '自我评价': '停止评判自己，你已经足够好',
+            '学习': '保持学习的心态，成长永无止境',
+            '健康': '关注身心的信号，善待自己的身体',
+            '疗愈': '疗愈正在发生，给自己时间和耐心',
+            '安全': '安全感来自内在，建立内在的避风港',
+            '归属': '归属感在你心中，无需外求',
+            '保护': '保护自己的边界，也尊重他人的',
+            '权力': '权力是中性的，关键在于如何使用',
+            '未知': '未知并不可怕，它是可能性的另一种名字',
+            '探索': '勇敢踏入未知，宝藏就在那里',
+            '滋养': '滋养自己，也允许被滋养',
+            '根源': '回到根源，找到力量的源头',
+            '权威': '分辨真正的权威与虚张声势',
+            '保护': '你拥有保护自己和所爱之人的力量',
+            '纯真': '连接内在的孩童，保持好奇与纯真',
+            '新生': '新生正在孕育，准备好迎接',
+            '传承': '尊重前人的智慧，也创造自己的',
+            '未知自我': '梦中的陌生面容，是被你遗忘的自己',
+            '投射': '你看到的他人，往往是你自己的投射',
+            '结束': '每一个结束都是新的开始',
+            '爱情': '爱是生命最大的力量',
+            '结合': '对立面正在统一，完整正在发生',
+            '沉浸': '深入体验，不要浮在表面',
+            '适应': '适应不等于妥协，找到流动中的平衡',
+            '追求': '清晰你真正追求的，放下虚妄的',
+            '释放': '释放不是放弃，是腾出空间给更好的',
+            '表达': '找到你的表达方式，说出你的真相',
+            '和谐': '在纷扰中找到内心的和谐',
+            '冲突': '直面冲突，在碰撞中找到新的平衡',
+            '承诺': '对自己承诺的事，要说到做到',
+            '重生': '重生已在进行中，蜕变完成时你将焕然一新',
+            '开启': '新的大门正在打开，勇敢地走进去',
+            '机会': '机会稍纵即逝，抓住它',
+            '自我认知': '认识自己是终生的功课',
+            '反思': '反思不是自责，而是更深的理解',
+            '选择': '每一个选择都在创造你的未来',
+            '过渡': '你正处于过渡期，相信过程',
+            '连接': '万物相连，你不是孤岛',
+            '时间': '时间是最珍贵的礼物，珍惜当下',
+            '知识': '知识是力量，智慧是方向',
+            '价值': '你的价值不需要任何人来定义',
+            '决断': '犹豫不决比错误的决定更消耗',
+            '身份': '你比你以为的更多面',
+            '生命力': '生命力在你体内奔涌，别压抑它',
+            '宁静': '在内心找到宁静，它是你的锚',
+            '深邃': '深处的宝藏需要潜入才能发现',
+            '虚无': '虚空不是空无，而是无限可能',
+            '隐藏': '被隐藏的终将浮出水面',
+            '辉煌': '你的光芒正在绽放',
+            '灵性': '灵性的觉醒正在发生',
+            '生机': '春天已经不远了',
+        };
+        return advices[theme] || '关注这个梦境带来的感受，它包含着重要的信息';
+    }
+
+    function generateInterpretation(themes, archetypes, zhougongItems, emotions) {
+        const dominantEmotion = Object.entries(emotions).sort((a, b) => b[1] - a[1])[0][0];
+        const emotionMap = {
+            '兴奋': '充满活力与期待', '恐惧': '面对未知的敬畏', '平静': '内心深处的安宁',
+            '焦虑': '对变化的敏感', '喜悦': '内在的欢愉与感恩', '悲伤': '深层的情感释放',
+            '好奇': '灵魂的探索欲', '迷茫': '转变中的寻觅'
+        };
+
+        const themeStr = themes.slice(0, 3).join('、');
+
+        let text = `你的梦境围绕着<span class="highlight">${themeStr}</span>展开，`;
+        text += `整体情绪基调为<span class="highlight">${emotionMap[dominantEmotion] || '深层的觉知'}</span>。`;
+
+        text += `\n\n在荣格心理学看来，这个梦境反映了你潜意识中的`;
+        text += `<span class="highlight">${archetypes[0]?.name || '探索者'}</span>原型正在活跃——`;
+        text += archetypes[0] ? archetypes[0].desc.replace('代表', '') : '你对未知的渴望与自我发现之旅';
+        text += '。';
+
+        if (archetypes.length > 1) {
+            text += ` 同时，<span class="highlight">${archetypes[1]?.name || '变形者'}</span>原型的出现，暗示着`;
+            text += archetypes[1] ? archetypes[1].desc.replace('代表', '').replace('，', '，这也') : '变化与不确定正在你的生命中流动';
+            text += '。';
+        }
+
+        if (zhougongItems.length > 0) {
+            text += `\n\n从周公解梦的传统视角来看，`;
+            zhougongItems.slice(0, 2).forEach(item => {
+                text += `「${item.symbol}」${item.meaning}。`;
+            });
+        }
+
+        text += `\n\n💡 <span class="highlight">深层启示</span>：`;
+        const insights = [
+            '这个梦境邀请你关注内在的声音，那些在日常生活中被忽略的情感和需求正在通过梦境寻求表达。',
+            '梦境是意识与潜意识之间的桥梁，此刻它正在为你打开一扇通往内在世界的大门。',
+            '你的潜意识正在编织一个关于转变的故事——旧的篇章正在结束，新的可能性正在浮现。',
+            '这个梦境暗示你正处于一个重要的内在转折点，信任这个过程，答案会在恰当的时刻显现。',
+            '梦境中蕴含着治愈的力量，它正在帮助你整合过去的经历，为新的成长奠定基础。',
+        ];
+        text += insights[Math.floor(Math.random() * insights.length)];
+
+        return text;
+    }
+
+    // ==================== 结果展示 ====================
+    function displayResult(result, dreamText) {
+        const section = document.getElementById('resultSection');
+        section.classList.add('active');
+
+        // 主题标签
+        const tagColors = ['purple', 'blue', 'pink', 'cyan', 'gold'];
+        document.getElementById('themeTags').innerHTML = result.themes.map((t, i) =>
+            `<span class="theme-tag ${tagColors[i % tagColors.length]}">${t}</span>`
+        ).join('');
+
+        // 原型卡片
+        document.getElementById('archetypeGrid').innerHTML = result.archetypes.slice(0, 4).map(a =>
+            `<div class="archetype-item">
+                <div class="archetype-emoji">${a.emoji}</div>
+                <div class="archetype-name">${a.name}</div>
+                <div class="archetype-desc">${a.desc}</div>
+            </div>`
+        ).join('');
+
+        // 情绪图谱
+        const emotionColors = {
+            '兴奋': '#8b5cf6', '恐惧': '#ec4899', '平静': '#22d3ee',
+            '焦虑': '#f59e0b', '喜悦': '#10b981', '悲伤': '#6366f1',
+            '好奇': '#c084fc', '迷茫': '#94a3b8'
+        };
+        document.getElementById('emotionChart').innerHTML = Object.entries(result.emotions)
+            .sort((a, b) => b[1] - a[1])
+            .map(([name, value]) =>
+                `<div class="emotion-bar">
+                    <span class="emotion-label">${name}</span>
+                    <div class="emotion-track">
+                        <div class="emotion-fill" style="width: ${value}%; background: ${emotionColors[name]};"></div>
+                    </div>
+                    <span class="emotion-value">${value}%</span>
+                </div>`
+            ).join('');
+
+        // 周公解梦
+        document.getElementById('zhougongResults').innerHTML = result.zhougongItems.map(item =>
+            `<div class="zhougong-item">
+                <div class="zhougong-symbol">🔮 ${item.symbol}</div>
+                <div class="zhougong-meaning">${item.meaning}</div>
+                <div class="zhougong-advice">💡 ${item.advice}</div>
+            </div>`
+        ).join('');
+
+        // 综合解读
+        document.getElementById('interpretation').innerHTML = result.interpretation.replace(/\n/g, '<br>');
+
+        // 滚动到结果
+        setTimeout(() => {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
+
+        // 保存到历史
+        saveToHistory(dreamText, result);
+    }
+
+    // ==================== 历史记录 ====================
+    function saveToHistory(text, result) {
+        const history = JSON.parse(localStorage.getItem('dreamHistory') || '[]');
+        history.unshift({
+            date: new Date().toLocaleString('zh-CN'),
+            text: text.substring(0, 60) + (text.length > 60 ? '…' : ''),
+            themes: result.themes,
+            fullResult: result
+        });
+        if (history.length > 20) history.pop();
+        localStorage.setItem('dreamHistory', JSON.stringify(history));
+        loadHistory();
+    }
+
+    function loadHistory() {
+        const history = JSON.parse(localStorage.getItem('dreamHistory') || '[]');
+        const section = document.getElementById('historySection');
+        if (history.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+        section.style.display = 'block';
+        document.getElementById('historyList').innerHTML = history.map((h, i) =>
+            `<div class="history-item" onclick="viewHistory(${i})">
+                <span class="history-preview">${h.text}</span>
+                <span class="history-date">${h.date}</span>
+            </div>`
+        ).join('');
+    }
+
+    function viewHistory(idx) {
+        const history = JSON.parse(localStorage.getItem('dreamHistory') || '[]');
+        if (history[idx]) {
+            displayResult(history[idx].fullResult, history[idx].text.replace('…', ''));
+        }
+    }
+
+    // ==================== 工具函数 ====================
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function saveResult() {
+        const resultEl = document.getElementById('resultSection');
+        const html = resultEl.innerHTML;
+        const blob = new Blob([`
+            <!DOCTYPE html>
+            <html><head><meta charset="UTF-8">
+            <style>body{background:#0a0a1a;color:#e8e0f0;font-family:sans-serif;padding:40px;max-width:800px;margin:0 auto;}</style>
+            </head><body>${html}</body></html>
+        `], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `梦境解析_${new Date().toLocaleDateString('zh-CN')}.html`;
+        a.click();
+        showToast('梦境报告已保存 💾');
+    }
+
+    function shareResult() {
+        if (navigator.share) {
+            navigator.share({
+                title: '梦境解析 · DreamScope',
+                text: '我用 DreamScope 解析了我的梦境，结果很有意思！',
+                url: window.location.href
+            });
+        } else {
+            navigator.clipboard?.writeText(window.location.href);
+            showToast('链接已复制到剪贴板 🔗');
+        }
+    }
+
+    function resetAll() {
+        document.getElementById('dreamText').value = '';
+        document.getElementById('charCount').textContent = '0';
+        document.getElementById('resultSection').classList.remove('active');
+        clearCanvas();
+        uploadedImage = null;
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('imageInput').value = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 初始化加载历史
+    loadHistory();
+    </script>
+</body>
+</html>
